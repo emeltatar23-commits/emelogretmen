@@ -1,0 +1,10 @@
+{
+  "name": "emelogretmen",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Emel Öğretmen ilkokul etkinlik ve çalışma kağıdı paylaşım platformu",
+  "dependencies": {
+    "@netlify/blobs": ">=7.0.0",
+    "@netlify/functions": ">=2.8.0"
+  }
+}
