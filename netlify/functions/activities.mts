@@ -7,7 +7,24 @@ const ACTIVITIES_STORE = "emel-activities";
 const FILES_STORE = "emel-files";
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Netlify Function payload limitine güvenli marj)
 
-const ALLOWED_GRADES = new Set(["1", "2", "3", "4", "belirli-gunler", "gorsel-sanatlar"]);
+const ALLOWED_GRADES = new Set([
+  "1",
+  "2",
+  "3",
+  "4",
+  "belirli-gunler",
+  "gorsel-sanatlar",
+  "haftalik-fasikul",
+  "surec-degerlendirme",
+  "etkinlikler",
+]);
+const STRING_GRADES = new Set([
+  "belirli-gunler",
+  "gorsel-sanatlar",
+  "haftalik-fasikul",
+  "surec-degerlendirme",
+  "etkinlikler",
+]);
 
 const MIME_BY_EXT: Record<string, string> = {
   PDF: "application/pdf",
@@ -152,7 +169,7 @@ async function handlePost(req: Request): Promise<Response> {
 
   const id = `etk-${Date.now()}-${randomBytes(3).toString("hex")}`;
   const today = new Date().toISOString().slice(0, 10);
-  const sinifVal = rawGrade === "belirli-gunler" || rawGrade === "gorsel-sanatlar" ? rawGrade : Number(rawGrade);
+  const sinifVal = STRING_GRADES.has(rawGrade) ? rawGrade : Number(rawGrade);
 
   let dosyaYolu = "";
   let dosyaTuru = "PDF";
