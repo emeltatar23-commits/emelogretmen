@@ -704,18 +704,26 @@
     el.previewFrame.hidden = false;
 
     const fileType = (item.dosyaTuru || "").toUpperCase();
+    const rawUrl = item.dosyaYolu || "";
+    const driveFileMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    const isDriveFolder = /drive\.google\.com\/.*\/folders\//i.test(rawUrl);
     const isPreviewableCloud =
-      (item.dosyaYolu || "").startsWith("/api/files/") &&
+      rawUrl.startsWith("/api/files/") &&
       ["PDF", "PNG", "JPG", "JPEG", "WEBP", "GIF"].includes(fileType);
 
     if (item.onizlemeYolu) {
       el.previewFrame.src = item.onizlemeYolu;
-    } else if (isPreviewableCloud || /\.pdf(\?|$)/i.test(item.dosyaYolu || "")) {
-      el.previewFrame.src = item.dosyaYolu;
+    } else if (driveFileMatch) {
+      el.previewFrame.src = `https://drive.google.com/file/d/${driveFileMatch[1]}/preview`;
+    } else if (isPreviewableCloud || /\.pdf(\?|$)/i.test(rawUrl)) {
+      el.previewFrame.src = rawUrl;
     } else {
       el.previewFrame.hidden = true;
       el.previewFrame.src = "about:blank";
       el.previewFallback.hidden = false;
+      el.previewFallback.innerHTML = isDriveFolder
+        ? `<p>Bu içerik bir <strong>Google Drive klasörü</strong> olarak paylaşılmıştır. Aşağıdaki <strong>"Dosyayı İndir"</strong> butonuna tıklayarak klasördeki tüm dosyaları açabilirsiniz.</p>`
+        : `<p>Bu dosya türü tarayıcıda doğrudan önizlenemiyor, ancak aşağıdaki butondan hemen indirebilirsiniz.</p>`;
     }
 
     el.btnPreviewDownload.onclick = (e) => {
@@ -1121,13 +1129,21 @@
 
     el.addActivityForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const titleVal = el.fTitle.value.trim();
+      if (!titleVal) {
+        showToast("Lütfen en üstteki 'Etkinlik Başlığı' alanını doldurun.");
+        el.fTitle.focus();
+        return;
+      }
+
+      const descVal = el.fDesc.value.trim() || titleVal;
       const mode = document.querySelector('input[name="fileSource"]:checked').value;
       const formData = new FormData();
-      formData.append("baslik", el.fTitle.value.trim());
+      formData.append("baslik", titleVal);
       formData.append("sinif", el.fGrade.value);
       formData.append("ders", el.fSubject.value);
       formData.append("tur", el.fType.value);
-      formData.append("aciklama", el.fDesc.value.trim());
+      formData.append("aciklama", descVal);
       formData.append("kazanim", el.fKazanim.value.trim());
       formData.append("sayfaSayisi", String(Number(el.fPages.value) || 1));
 
@@ -1138,15 +1154,50 @@
           return;
         }
         if (file.size > window.EmelStore.MAX_UPLOAD_BYTES) {
-          showToast("Dosya en fazla 4 MB olabilir. Daha büyük dosyalar için Google Drive bağlantısı ekleyin.");
+          showToast("Dosya 18 MB'tan büyük! Lütfen 'Google Drive / Dış İndirme Bağlantısı' seçeneğini kullanın.");
           return;
         }
-        formData.append("mode", "file");
-        formData.append("file", file, file.name);
+
+        if (file.size > window.EmelStore.SINGLE_UPLOAD_LIMIT) {
+          if (el.btnSubmitActivity) {
+            el.btnSubmitActivity.disabled = true;
+            el.btnSubmitActivity.textContent = "Parçalı Yükleniyor... (%0)";
+          }
+          const chunkRes = await window.EmelStore.uploadFileInChunks(file, state.teacherPin, (pct) => {
+            if (el.btnSubmitActivity) {
+              el.btnSubmitActivity.textContent = `Parçalı Yükleniyor... (%${pct})`;
+            }
+          });
+          if (!chunkRes.ok) {
+            if (el.btnSubmitActivity) {
+              el.btnSubmitActivity.disabled = false;
+              el.btnSubmitActivity.textContent = "Etkinliği Buluta Yükle ve Yayınla";
+            }
+            if (chunkRes.status === 401) {
+              state.panelUnlocked = false;
+              state.teacherPin = "";
+              el.panelLoginView.hidden = false;
+              el.panelMainView.hidden = true;
+              el.pinError.textContent = chunkRes.error || "Oturum doğrulanamadı, lütfen PIN kodunu tekrar girin.";
+              el.pinError.hidden = false;
+            }
+            showToast(chunkRes.error || "Büyük dosya parçalanırken hata oluştu.");
+            return;
+          }
+          formData.append("mode", "chunked");
+          formData.append("uploadId", chunkRes.uploadId);
+          formData.append("totalChunks", String(chunkRes.totalChunks));
+          formData.append("fileName", file.name);
+          formData.append("fileSize", String(file.size));
+        } else {
+          formData.append("mode", "file");
+          formData.append("file", file, file.name);
+        }
       } else {
         const urlVal = el.fExternalUrl.value.trim();
         if (!/^https?:\/\/.+/i.test(urlVal)) {
-          showToast("Lütfen https:// ile başlayan geçerli bir indirme bağlantısı girin.");
+          showToast("Lütfen https:// ile başlayan geçerli bir Google Drive veya indirme bağlantısı girin.");
+          el.fExternalUrl.focus();
           return;
         }
         formData.append("mode", "link");
@@ -1182,7 +1233,7 @@
       syncPanelSubjectOptions(el.fGrade.value);
       el.localFileWrap.hidden = false;
       el.linkFileWrap.hidden = true;
-      el.dropzoneText.innerHTML = '<strong>Dosya seçmek için tıklayın</strong> veya buraya sürükleyin<br><small>PDF, Word (.docx), Sunum (.pptx), Görsel veya ZIP — En fazla 4 MB</small>';
+      el.dropzoneText.innerHTML = '<strong>Dosya seçmek için tıklayın</strong> veya buraya sürükleyin<br><small>PDF, Word (.docx), Sunum (.pptx), Görsel veya ZIP — En fazla 18 MB</small>';
 
       refreshAllViews();
       showToast("Etkinlik buluta yüklendi ve herkese yayınlandı!");

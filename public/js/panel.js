@@ -3,7 +3,9 @@
 
 (function () {
   const API_BASE = "/api";
-  const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
+  const SINGLE_UPLOAD_LIMIT = 3.5 * 1024 * 1024; // 3.5 MB (tek istek)
+  const CHUNK_SIZE = 3 * 1024 * 1024; // 3 MB parçalar
+  const MAX_UPLOAD_BYTES = 18 * 1024 * 1024; // 18 MB (parçalı yükleme ile)
 
   // Eski yerel kayıt anahtarları (yalnızca tek seferlik buluta aktarım için)
   const LEGACY_DB_NAME = "EmelOgretmenFilesDB";
@@ -150,6 +152,51 @@
         error: "Sunucuya bağlanılamadı. Lütfen canlı web sitesi (emelogretmen.netlify.app) üzerinden deneyin."
       };
     }
+  }
+
+  async function uploadFileInChunks(file, pin, onProgress) {
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+    const rand = Math.random().toString(36).slice(2, 10);
+    const uploadId = `up_${Date.now()}_${rand}`;
+
+    for (let i = 0; i < totalChunks; i++) {
+      const start = i * CHUNK_SIZE;
+      const end = Math.min(file.size, start + CHUNK_SIZE);
+      const chunk = file.slice(start, end);
+
+      try {
+        const res = await fetch(`${API_BASE}/upload-chunk`, {
+          method: "POST",
+          headers: {
+            "X-Teacher-Pin": pin,
+            "X-Upload-Id": uploadId,
+            "X-Chunk-Index": String(i),
+            "X-Total-Chunks": String(totalChunks),
+            "Content-Type": "application/octet-stream"
+          },
+          body: chunk
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          return {
+            ok: false,
+            status: res.status,
+            error: data.error || `Dosya parçası (${i + 1}/${totalChunks}) yüklenemedi (Hata: ${res.status}).`
+          };
+        }
+        if (typeof onProgress === "function") {
+          onProgress(Math.round(((i + 1) / totalChunks) * 90), i + 1, totalChunks);
+        }
+      } catch (_) {
+        return {
+          ok: false,
+          status: 0,
+          error: "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+        };
+      }
+    }
+
+    return { ok: true, uploadId, totalChunks };
   }
 
   async function createActivity(formData, pin) {
@@ -302,11 +349,13 @@
   }
 
   window.EmelStore = {
+    SINGLE_UPLOAD_LIMIT,
     MAX_UPLOAD_BYTES,
     isCloudReady: () => cloudReady,
     getCloudError: () => cloudError,
     loadCloudData,
     verifyPin,
+    uploadFileInChunks,
     createActivity,
     deleteActivity,
     fetchSiteStats,
