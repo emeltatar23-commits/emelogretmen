@@ -59,6 +59,33 @@ window.EMEL_KATEGORILER = {
     gorsel: "img/gorsel-sanatlar-cocuk.jpg?v=12",
     renkSinifi: "grade-6",
     sekmeler: ["Boyama Sayfaları", "Çizim ve Desen Çalışmaları", "Kes-Yapıştır & Origami", "Sınıf Panosu & Etkinlikleri"]
+  },
+  "haftalik-fasikul": {
+    ad: "Haftalık Fasikül",
+    altBaslik: "1., 2., 3. ve 4. Sınıf Haftalık Tekrar ve Pekiştirme Fasikülleri",
+    rozet: "Hafta Hafta 📚",
+    gorsel: "img/haftalik-fasikul-cocuk.jpg?v=16",
+    renkSinifi: "grade-7",
+    sekmeTipi: "sinif",
+    sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"]
+  },
+  "surec-degerlendirme": {
+    ad: "Süreç Değerlendirme",
+    altBaslik: "1., 2., 3. ve 4. Sınıf Kazanım İzleme ve Süreç Değerlendirme Çalışmaları",
+    rozet: "Adım Adım 🎯",
+    gorsel: "img/surec-degerlendirme-cocuk.jpg?v=16",
+    renkSinifi: "grade-8",
+    sekmeTipi: "sinif",
+    sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"]
+  },
+  "etkinlikler": {
+    ad: "Etkinlikler",
+    altBaslik: "1.–4. Sınıf Eğlenceli Etkinlikler, Eğitsel Oyunlar ve Zeka Çalışmaları",
+    rozet: "Eğlen & Öğren 🧩",
+    gorsel: "img/etkinlikler-cocuk.jpg?v=16",
+    renkSinifi: "grade-9",
+    sekmeTipi: "bolum",
+    sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "Eğitsel Oyunlar & Bulmacalar", "Zeka & Dikkat Etkinlikleri"]
   }
 };
 
