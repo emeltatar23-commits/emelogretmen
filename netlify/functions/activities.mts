@@ -5,7 +5,9 @@ import { jsonResponse, verifyPin } from "../lib/auth.ts";
 
 const ACTIVITIES_STORE = "emel-activities";
 const FILES_STORE = "emel-files";
-const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Netlify Function payload limitine güvenli marj)
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB tek istek sınırı
+const MAX_CHUNKED_BYTES = 18 * 1024 * 1024; // 18 MB parçalı yükleme sınırı (Netlify 20 MB stream limiti içinde)
+const MAX_TOTAL_CHUNKS = 10;
 
 const ALLOWED_GRADES = new Set([
   "1",
@@ -84,7 +86,10 @@ function slugifyFileName(name: string): string {
 }
 
 function getFileExt(nameOrUrl: string): string {
-  const clean = (nameOrUrl || "").split("?")[0].split("#")[0];
+  const raw = String(nameOrUrl || "");
+  if (/drive\.google\.com\/.*\/folders\//i.test(raw)) return "DRIVE KLASÖR";
+  if (/drive\.google\.com/i.test(raw)) return "DRIVE";
+  const clean = raw.split("?")[0].split("#")[0];
   const parts = clean.split(".");
   if (parts.length < 2) return "DOSYA";
   const ext = (parts.pop() || "").toUpperCase();
@@ -134,6 +139,10 @@ async function handlePost(req: Request): Promise<Response> {
   let mode = "file";
   let externalUrl = "";
   let uploadedFile: File | null = null;
+  let uploadId = "";
+  let totalChunks = 0;
+  let chunkedFileName = "";
+  let chunkedFileSize = 0;
 
   if (contentType.includes("multipart/form-data")) {
     const form = await req.formData();
@@ -146,6 +155,10 @@ async function handlePost(req: Request): Promise<Response> {
     sayfaSayisi = Math.max(1, Math.min(200, Number(form.get("sayfaSayisi")) || 1));
     mode = String(form.get("mode") || "file").trim();
     externalUrl = String(form.get("externalUrl") || "").trim();
+    uploadId = String(form.get("uploadId") || "").trim();
+    totalChunks = Number(form.get("totalChunks")) || 0;
+    chunkedFileName = String(form.get("fileName") || "").trim();
+    chunkedFileSize = Number(form.get("fileSize")) || 0;
     const fileField = form.get("file");
     if (fileField instanceof File && fileField.size > 0) {
       uploadedFile = fileField;
@@ -159,12 +172,19 @@ async function handlePost(req: Request): Promise<Response> {
     aciklama = String(body.aciklama || "").trim();
     kazanim = String(body.kazanim || "").trim();
     sayfaSayisi = Math.max(1, Math.min(200, Number(body.sayfaSayisi) || 1));
-    mode = "link";
+    mode = String(body.mode || "link").trim();
     externalUrl = String(body.externalUrl || "").trim();
+    uploadId = String(body.uploadId || "").trim();
+    totalChunks = Number(body.totalChunks) || 0;
+    chunkedFileName = String(body.fileName || "").trim();
+    chunkedFileSize = Number(body.fileSize) || 0;
   }
 
-  if (!baslik || !ders || !aciklama || !ALLOWED_GRADES.has(rawGrade)) {
-    return jsonResponse({ error: "Lütfen başlık, sınıf, ders ve açıklama alanlarını eksiksiz doldurun." }, 400);
+  if (!baslik || !ders || !ALLOWED_GRADES.has(rawGrade)) {
+    return jsonResponse({ error: "Lütfen başlık, sınıf/bölüm ve ders/sekme alanlarını eksiksiz doldurun." }, 400);
+  }
+  if (!aciklama) {
+    aciklama = baslik;
   }
 
   const id = `etk-${Date.now()}-${randomBytes(3).toString("hex")}`;
@@ -177,7 +197,46 @@ async function handlePost(req: Request): Promise<Response> {
   let dosyaAdi: string | undefined;
   let gorsel: string | undefined;
 
-  if (mode === "file" || mode === "local") {
+  if (mode === "chunked") {
+    if (
+      !/^[a-z0-9_-]{8,64}$/i.test(uploadId) ||
+      !Number.isInteger(totalChunks) ||
+      totalChunks < 1 ||
+      totalChunks > MAX_TOTAL_CHUNKS ||
+      chunkedFileSize <= 0 ||
+      chunkedFileSize > MAX_CHUNKED_BYTES
+    ) {
+      return jsonResponse(
+        { error: "Parçalı dosya yükleme bilgileri geçersiz veya 18 MB sınırını aşıyor." },
+        400
+      );
+    }
+
+    const originalName = chunkedFileName || `${id}.pdf`;
+    const safeFileName = slugifyFileName(originalName);
+    dosyaTuru = getFileExt(originalName);
+    dosyaBoyutu = formatSize(chunkedFileSize);
+    dosyaAdi = originalName;
+    const resolvedMime = MIME_BY_EXT[dosyaTuru] || "application/octet-stream";
+
+    const filesStore = getStore({ name: FILES_STORE, consistency: "strong" });
+    await filesStore.set(id, "", {
+      metadata: {
+        chunked: true,
+        uploadId,
+        totalChunks,
+        fileName: originalName.slice(0, 180),
+        safeFileName: safeFileName.slice(0, 180),
+        contentType: resolvedMime,
+        size: chunkedFileSize,
+      },
+    });
+
+    dosyaYolu = `/api/files/${id}`;
+    if (IMAGE_EXTS.has(dosyaTuru)) {
+      gorsel = `/api/files/${id}`;
+    }
+  } else if (mode === "file" || mode === "local") {
     if (!uploadedFile) {
       return jsonResponse({ error: "Lütfen yüklenecek dosyayı seçin." }, 400);
     }
@@ -185,7 +244,7 @@ async function handlePost(req: Request): Promise<Response> {
       return jsonResponse(
         {
           error:
-            "Dosya boyutu 4 MB sınırını aşıyor. Daha büyük dosyalar için Google Drive / dış bağlantı seçeneğini kullanabilirsiniz.",
+            "Bu tek istek boyutu 4 MB sınırını aşıyor. Lütfen sayfayı yenileyip tekrar deneyin (18 MB'a kadar otomatik parçalı yüklenir).",
         },
         413
       );
@@ -267,6 +326,16 @@ async function handleDelete(req: Request, context: Context): Promise<Response> {
   if (existing !== null) {
     await activitiesStore.delete(`item/${id}`);
     const filesStore = getStore({ name: FILES_STORE, consistency: "strong" });
+    const fileMeta = await filesStore.getMetadata(id);
+    if (fileMeta && fileMeta.metadata && fileMeta.metadata.chunked === true) {
+      const upId = String(fileMeta.metadata.uploadId || "");
+      const count = Number(fileMeta.metadata.totalChunks) || 0;
+      if (upId && count > 0) {
+        await Promise.all(
+          Array.from({ length: count }, (_, idx) => filesStore.delete(`chunk/${upId}/${idx}`))
+        );
+      }
+    }
     await filesStore.delete(id);
   } else {
     await activitiesStore.setJSON(`deleted/${id}`, { deletedAt: Date.now() });

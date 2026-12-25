@@ -11,6 +11,16 @@ const INLINE_ALLOWED_TYPES = new Set([
   "image/gif",
 ]);
 
+interface FileBlobMeta {
+  fileName?: string;
+  safeFileName?: string;
+  contentType?: string;
+  size?: number;
+  chunked?: boolean;
+  uploadId?: string;
+  totalChunks?: number;
+}
+
 export default async (req: Request, context: Context) => {
   const id = (context.params.id || "").trim();
   if (!/^etk-[a-z0-9-]+$/i.test(id)) {
@@ -18,18 +28,13 @@ export default async (req: Request, context: Context) => {
   }
 
   const filesStore = getStore({ name: FILES_STORE, consistency: "strong" });
-  const entry = await filesStore.getWithMetadata(id, { type: "arrayBuffer" });
+  const metaResult = await filesStore.getMetadata(id);
 
-  if (entry === null) {
+  if (metaResult === null) {
     return new Response("Dosya bulunamadı.", { status: 404 });
   }
 
-  const meta = (entry.metadata || {}) as {
-    fileName?: string;
-    safeFileName?: string;
-    contentType?: string;
-  };
-
+  const meta = (metaResult.metadata || {}) as FileBlobMeta;
   const rawType = typeof meta.contentType === "string" ? meta.contentType : "application/octet-stream";
   const contentType = rawType === "text/html" ? "application/octet-stream" : rawType;
   const safeName = (meta.safeFileName || `${id}.bin`).replace(/["\\\r\n]/g, "");
@@ -46,11 +51,45 @@ export default async (req: Request, context: Context) => {
     "cache-control": "public, max-age=31536000, immutable",
   });
 
+  if (typeof meta.size === "number" && meta.size > 0) {
+    headers.set("content-length", String(meta.size));
+  }
+
   if (req.method === "HEAD") {
     return new Response(null, { status: 200, headers });
   }
 
-  return new Response(entry.data, { status: 200, headers });
+  if (meta.chunked === true && meta.uploadId && typeof meta.totalChunks === "number" && meta.totalChunks > 0) {
+    const uploadId = meta.uploadId;
+    const totalChunks = meta.totalChunks;
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          for (let i = 0; i < totalChunks; i++) {
+            const chunkBuf = await filesStore.get(`chunk/${uploadId}/${i}`, { type: "arrayBuffer" });
+            if (chunkBuf === null) {
+              controller.error(new Error(`Eksik dosya parçası: ${i}`));
+              return;
+            }
+            controller.enqueue(new Uint8Array(chunkBuf));
+          }
+          controller.close();
+        } catch (err) {
+          controller.error(err);
+        }
+      },
+    });
+
+    return new Response(stream, { status: 200, headers });
+  }
+
+  const data = await filesStore.get(id, { type: "arrayBuffer" });
+  if (data === null) {
+    return new Response("Dosya bulunamadı.", { status: 404 });
+  }
+
+  return new Response(data, { status: 200, headers });
 };
 
 export const config: Config = {
