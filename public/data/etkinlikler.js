@@ -48,7 +48,7 @@ window.EMEL_KATEGORILER = {
     ad: "Belirli Gün ve Haftalar",
     altBaslik: "Millî Bayramlar, Atatürk Haftası, Okul ve Doğa Haftaları, Boyama ve Pano",
     rozet: "Kutlama & Pano 🎉",
-    gorsel: "img/belirli-gunler-cocuk.jpg?v=5",
+    gorsel: "img/belirli-gunler-cocuk.jpg?v=17",
     renkSinifi: "grade-5",
     sekmeler: ["Millî Bayramlar", "Atatürk Haftası", "Okul ve Doğa Haftaları", "Boyama ve Pano"]
   },
@@ -79,13 +79,13 @@ window.EMEL_KATEGORILER = {
     sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"]
   },
   "etkinlikler": {
-    ad: "Etkinlikler",
-    altBaslik: "1.–4. Sınıf Eğlenceli Etkinlikler, Eğitsel Oyunlar ve Zeka Çalışmaları",
-    rozet: "Eğlen & Öğren 🧩",
-    gorsel: "img/etkinlikler-cocuk.jpg?v=16",
+    ad: "Sınıf Materyalleri ve Süsleri",
+    altBaslik: "Sınıf Materyalleri ve Sınıf Süsleri Arşivi",
+    rozet: "Sınıf & Pano ✨",
+    gorsel: "img/etkinlikler-cocuk.jpg?v=17",
     renkSinifi: "grade-9",
     sekmeTipi: "bolum",
-    sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "Eğitsel Oyunlar & Bulmacalar", "Zeka & Dikkat Etkinlikleri"]
+    sekmeler: ["Sınıf Materyalleri", "Sınıf Süsleri"]
   }
 };
 
