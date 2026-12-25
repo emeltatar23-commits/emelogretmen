@@ -3,6 +3,21 @@
 (function () {
   const SAVED_KEY = "emel_saved_ids_v1";
   const DL_KEY = "emel_dl_counts_v1";
+  const LIKED_KEY = "emel_site_liked_v1";
+  const VISITED_KEY = "emel_site_visited_v1";
+  const LOCAL_STATS_KEY = "emel_site_stats_local_v1";
+
+  const ALL_CATEGORIES = [
+    "1",
+    "2",
+    "3",
+    "4",
+    "belirli-gunler",
+    "gorsel-sanatlar",
+    "haftalik-fasikul",
+    "surec-degerlendirme",
+    "etkinlikler"
+  ];
 
   const SUBJECT_ICONS = {
     "İlk Okuma Yazma": "📖",
@@ -20,7 +35,13 @@
     "Boyama Sayfaları": "🎨",
     "Çizim ve Desen Çalışmaları": "✏️",
     "Kes-Yapıştır & Origami": "✂️",
-    "Sınıf Panosu & Etkinlikleri": "🖼️"
+    "Sınıf Panosu & Etkinlikleri": "🖼️",
+    "1. Sınıf": "1️⃣",
+    "2. Sınıf": "2️⃣",
+    "3. Sınıf": "3️⃣",
+    "4. Sınıf": "4️⃣",
+    "Eğitsel Oyunlar & Bulmacalar": "🧩",
+    "Zeka & Dikkat Etkinlikleri": "💡"
   };
 
   const state = {
@@ -71,6 +92,7 @@
 
     // Seviye 2: Dersler dizini (alt alta)
     subjectDirectory: document.getElementById("subjectDirectory"),
+    directoryHint: document.getElementById("directoryHint"),
     subjectMenuList: document.getElementById("subjectMenuList"),
 
     // Seviye 3: Dersin içi / Arama / Kaydedilenler
@@ -116,6 +138,7 @@
     fTitle: document.getElementById("fTitle"),
     fGrade: document.getElementById("fGrade"),
     fSubject: document.getElementById("fSubject"),
+    fSubjectLabel: document.getElementById("fSubjectLabel"),
     fType: document.getElementById("fType"),
     fDesc: document.getElementById("fDesc"),
     fKazanim: document.getElementById("fKazanim"),
@@ -127,6 +150,13 @@
     fExternalUrl: document.getElementById("fExternalUrl"),
     manageList: document.getElementById("manageList"),
     btnExportData: document.getElementById("btnExportData"),
+
+    // En Alt Etkileşim Sayaçları
+    btnSiteLike: document.getElementById("btnSiteLike"),
+    statSiteLikes: document.getElementById("statSiteLikes"),
+    siteLikeLabel: document.getElementById("siteLikeLabel"),
+    statSiteClicks: document.getElementById("statSiteClicks"),
+    statSiteVisitors: document.getElementById("statSiteVisitors"),
 
     toast: document.getElementById("toast")
   };
@@ -145,20 +175,34 @@
 
   function normalizeCategoryKey(sinif) {
     const s = String(sinif || "").trim();
-    if (s === "belirli-gunler" || s.toLowerCase().includes("belirli")) return "belirli-gunler";
-    if (s === "gorsel-sanatlar" || s.toLowerCase().includes("gorsel") || s.toLowerCase().includes("görsel")) return "gorsel-sanatlar";
+    const low = trLower(s);
+    if (s === "belirli-gunler" || low.includes("belirli")) return "belirli-gunler";
+    if (s === "gorsel-sanatlar" || low.includes("gorsel") || low.includes("görsel")) return "gorsel-sanatlar";
+    if (s === "haftalik-fasikul" || low.includes("fasikül") || low.includes("fasikul")) return "haftalik-fasikul";
+    if (s === "surec-degerlendirme" || low.includes("süreç") || low.includes("surec") || low.includes("değerlendirme")) return "surec-degerlendirme";
+    if (s === "etkinlikler" || low === "etkinlikler") return "etkinlikler";
     if (["1", "2", "3", "4"].includes(s)) return s;
     return "1";
   }
 
   function getCategoryInfo(key) {
     const map = window.EMEL_KATEGORILER || {};
-    return map[key] || {
-      ad: key === "belirli-gunler" ? "Belirli Gün ve Haftalar" : (key === "gorsel-sanatlar" ? "Görsel Sanatlar" : `${key}. Sınıf`),
-      altBaslik: "Görmek istediğiniz dersin üzerine tıklayın.",
+    if (map[key]) return map[key];
+    const fallbackNames = {
+      "belirli-gunler": { ad: "Belirli Gün ve Haftalar", renkSinifi: "grade-5" },
+      "gorsel-sanatlar": { ad: "Görsel Sanatlar", renkSinifi: "grade-6" },
+      "haftalik-fasikul": { ad: "Haftalık Fasikül", renkSinifi: "grade-7", sekmeTipi: "sinif" },
+      "surec-degerlendirme": { ad: "Süreç Değerlendirme", renkSinifi: "grade-8", sekmeTipi: "sinif" },
+      "etkinlikler": { ad: "Etkinlikler", renkSinifi: "grade-9", sekmeTipi: "bolum" }
+    };
+    const fb = fallbackNames[key] || { ad: `${key}. Sınıf`, renkSinifi: `grade-${key}` };
+    return {
+      ad: fb.ad,
+      altBaslik: "Görmek istediğiniz bölümün üzerine tıklayın.",
       rozet: "Etkinlikler",
-      gorsel: "img/emel-ogretmen-logo.jpg?v=12",
-      renkSinifi: key === "belirli-gunler" ? "grade-5" : (key === "gorsel-sanatlar" ? "grade-6" : `grade-${key}`),
+      gorsel: "img/emel-ogretmen-logo.jpg?v=16",
+      renkSinifi: fb.renkSinifi,
+      sekmeTipi: fb.sekmeTipi || "ders",
       sekmeler: []
     };
   }
@@ -166,6 +210,9 @@
   function getGradePillClass(catKey) {
     if (catKey === "belirli-gunler") return { pill: "pill-grade-5", label: "Belirli Günler" };
     if (catKey === "gorsel-sanatlar") return { pill: "pill-grade-6", label: "Görsel Sanatlar" };
+    if (catKey === "haftalik-fasikul") return { pill: "pill-grade-7", label: "Haftalık Fasikül" };
+    if (catKey === "surec-degerlendirme") return { pill: "pill-grade-8", label: "Süreç Değerlendirme" };
+    if (catKey === "etkinlikler") return { pill: "pill-grade-9", label: "Etkinlikler" };
     return { pill: `pill-grade-${catKey}`, label: `${catKey}. Sınıf` };
   }
 
@@ -241,7 +288,7 @@
     const totalDl = all.reduce((sum, item) => sum + getDownloadCount(item), 0);
     el.statTotalDownloads.textContent = totalDl.toLocaleString("tr-TR");
 
-    ["1", "2", "3", "4", "belirli-gunler", "gorsel-sanatlar"].forEach((key) => {
+    ALL_CATEGORIES.forEach((key) => {
       const count = all.filter((item) => normalizeCategoryKey(item.sinif) === key).length;
       const cardBadge = document.querySelector(`[data-count-grade="${key}"]`);
       if (cardBadge) cardBadge.textContent = `${count} etkinlik`;
@@ -351,7 +398,17 @@
     el.classBannerImg.alt = info.ad;
     el.classBannerPill.textContent = info.rozet;
     el.classBannerTitle.textContent = info.ad;
-    el.classBannerSub.textContent = "Etkinlikleri görmek için aşağıdan bir ders seçin.";
+    const isGradeTabs = info.sekmeTipi === "sinif";
+    const isSectionTabs = info.sekmeTipi === "bolum";
+    const promptText = isGradeTabs
+      ? "İçerikleri görmek için aşağıdan bir sınıf seçin."
+      : (isSectionTabs
+        ? "İçerikleri görmek için aşağıdan bir sınıf veya bölüm seçin."
+        : "Etkinlikleri görmek için aşağıdan bir ders seçin.");
+    el.classBannerSub.textContent = promptText;
+    if (el.directoryHint) {
+      el.directoryHint.textContent = promptText.replace(/\.$/, ":");
+    }
 
     renderSubjectDirectory();
     highlightActiveMenuItem();
@@ -408,17 +465,23 @@
 
     const info = getCategoryInfo(categoryKey);
     const icon = SUBJECT_ICONS[subjectName] || "📘";
+    const isGradeTabs = info.sekmeTipi === "sinif";
+    const isSectionTabs = info.sekmeTipi === "bolum";
     el.btnBackToClass.hidden = false;
-    el.btnBackToClass.textContent = `← ${info.ad} Derslerine Dön`;
+    el.btnBackToClass.textContent = isGradeTabs
+      ? `← ${info.ad} Sınıflarına Dön`
+      : (isSectionTabs ? `← ${info.ad} Bölümlerine Dön` : `← ${info.ad} Derslerine Dön`);
     el.breadcrumbText.textContent = `Ana Ekran / ${info.ad} / ${subjectName}`;
 
     el.classBanner.className = `class-banner ${info.renkSinifi}`;
     el.classBannerPhotoWrap.hidden = false;
     el.classBannerImg.src = info.gorsel;
     el.classBannerImg.alt = info.ad;
-    el.classBannerPill.textContent = `${info.ad} • Ders`;
+    el.classBannerPill.textContent = isGradeTabs
+      ? `${info.ad} • Sınıf`
+      : (isSectionTabs ? `${info.ad} • Bölüm` : `${info.ad} • Ders`);
     el.classBannerTitle.textContent = `${icon} ${subjectName}`;
-    el.classBannerSub.textContent = `${info.ad} ${subjectName} etkinlik başlıkları aşağıda sıralanmıştır.`;
+    el.classBannerSub.textContent = `${info.ad} — ${subjectName} içerikleri aşağıda sıralanmıştır.`;
 
     renderActivityTitles();
     highlightActiveMenuItem();
@@ -536,7 +599,10 @@
       el.activityListCard.hidden = true;
       el.activityTitleList.innerHTML = "";
       el.emptyState.hidden = false;
-      el.btnEmptyReset.textContent = state.view === "subject-detail" ? "Derslere Geri Dön" : "Ana Ekrana Dön";
+      const activeCatInfo = state.category ? getCategoryInfo(state.category) : null;
+      el.btnEmptyReset.textContent = state.view === "subject-detail"
+        ? (activeCatInfo && activeCatInfo.sekmeTipi === "sinif" ? "Sınıflara Geri Dön" : "Derslere Geri Dön")
+        : "Ana Ekrana Dön";
       return;
     }
 
@@ -737,17 +803,19 @@
       else openHomeView();
     });
 
-    // Ana ekrandaki 5 Sınıf / Bölüm Butonu -> Sınıfın Dersler Listesine girer
+    // Ana ekrandaki 9 Sınıf / Bölüm Butonu -> İlgili Bölümün Sekmelerine girer
     document.querySelectorAll("[data-open-category]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        trackSiteClick();
         openClassSubjectsView(btn.dataset.openCategory);
       });
     });
 
-    // Sınıf içindeki ders butonuna tıklayınca -> O dersin içine girer!
+    // Sınıf / Bölüm içindeki sekme butonuna tıklayınca -> O sekmenin içine girer!
     el.subjectMenuList.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-open-subject]");
       if (!btn || !state.category) return;
+      trackSiteClick();
       openSubjectDetailView(state.category, btn.dataset.openSubject);
     });
 
@@ -755,6 +823,7 @@
     el.latestTickerTrack.addEventListener("click", (e) => {
       const card = e.target.closest("[data-ticker-id]");
       if (!card) return;
+      trackSiteClick();
       openPreviewModal(card.dataset.tickerId);
     });
 
@@ -768,6 +837,7 @@
       item.addEventListener("click", () => {
         const target = item.dataset.menuTarget;
         closeDotsMenu();
+        trackSiteClick();
         if (target === "home") openHomeView();
         else openClassSubjectsView(target);
       });
@@ -856,8 +926,10 @@
         updateStats();
         renderActivityTitles();
       } else if (action === "preview") {
+        trackSiteClick();
         openPreviewModal(id);
       } else if (action === "download") {
+        trackSiteClick();
         triggerDownload(item);
       }
     });
@@ -1107,6 +1179,7 @@
       }
 
       el.addActivityForm.reset();
+      syncPanelSubjectOptions(el.fGrade.value);
       el.localFileWrap.hidden = false;
       el.linkFileWrap.hidden = true;
       el.dropzoneText.innerHTML = '<strong>Dosya seçmek için tıklayın</strong> veya buraya sürükleyin<br><small>PDF, Word (.docx), Sunum (.pptx), Görsel veya ZIP — En fazla 4 MB</small>';
@@ -1148,6 +1221,157 @@
       window.EmelStore.exportActivitiesFile();
       showToast("Güncel etkinlikler yedeği indirildi!");
     });
+
+    // Öğretmen Panelinde Sınıf / Bölüm değişince Sekme listesini uyumlu hale getir
+    if (el.fGrade && el.fSubject) {
+      el.fGrade.addEventListener("change", () => {
+        syncPanelSubjectOptions(el.fGrade.value);
+      });
+      syncPanelSubjectOptions(el.fGrade.value);
+    }
+
+    // En Alt Site Beğeni Butonu
+    if (el.btnSiteLike) {
+      el.btnSiteLike.addEventListener("click", handleSiteLikeToggle);
+    }
+  }
+
+  function syncPanelSubjectOptions(gradeKey) {
+    if (!el.fSubject) return;
+    const info = getCategoryInfo(gradeKey);
+    const tabs = Array.isArray(info.sekmeler) && info.sekmeler.length > 0 ? info.sekmeler : ["Genel"];
+    const prev = el.fSubject.value;
+    el.fSubject.innerHTML = tabs
+      .map((tab) => `<option value="${escapeHtml(tab)}">${escapeHtml(tab)}</option>`)
+      .join("");
+    if (tabs.includes(prev)) {
+      el.fSubject.value = prev;
+    }
+    if (el.fSubjectLabel) {
+      el.fSubjectLabel.textContent = info.sekmeTipi === "sinif" ? "Sınıf Sekmesi *" : "Ders / Sekme *";
+    }
+  }
+
+  // En Alt Site İstatistikleri (Beğeni, Tıklanma, Ziyaretçi)
+  let siteStats = { likes: 0, clicks: 0, visitors: 0 };
+  let siteLikeBusy = false;
+
+  function loadLocalSiteStats() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LOCAL_STATS_KEY) || "{}");
+      return {
+        likes: Math.max(0, Number(parsed.likes) || 0),
+        clicks: Math.max(0, Number(parsed.clicks) || 0),
+        visitors: Math.max(0, Number(parsed.visitors) || 0)
+      };
+    } catch (_) {
+      return { likes: 0, clicks: 0, visitors: 0 };
+    }
+  }
+
+  function saveLocalSiteStats(stats) {
+    try {
+      localStorage.setItem(LOCAL_STATS_KEY, JSON.stringify(stats));
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function isSiteLiked() {
+    try {
+      return localStorage.getItem(LIKED_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderSiteEngagement() {
+    const liked = isSiteLiked();
+    if (el.statSiteLikes) el.statSiteLikes.textContent = siteStats.likes.toLocaleString("tr-TR");
+    if (el.statSiteClicks) el.statSiteClicks.textContent = siteStats.clicks.toLocaleString("tr-TR");
+    if (el.statSiteVisitors) el.statSiteVisitors.textContent = siteStats.visitors.toLocaleString("tr-TR");
+    if (el.btnSiteLike) {
+      el.btnSiteLike.classList.toggle("liked", liked);
+      el.btnSiteLike.setAttribute("aria-pressed", liked ? "true" : "false");
+    }
+    if (el.siteLikeLabel) {
+      el.siteLikeLabel.textContent = liked ? "Beğendiniz ❤️" : "Beğeni • Beğen";
+    }
+  }
+
+  async function initSiteEngagement() {
+    siteStats = loadLocalSiteStats();
+    let isNewVisitor = false;
+    try {
+      if (!localStorage.getItem(VISITED_KEY)) {
+        isNewVisitor = true;
+        localStorage.setItem(VISITED_KEY, "1");
+      }
+    } catch (_) {
+      // ignore
+    }
+
+    // Yerel ön güncelleme
+    siteStats.clicks += 1;
+    if (isNewVisitor) siteStats.visitors += 1;
+    saveLocalSiteStats(siteStats);
+    renderSiteEngagement();
+
+    if (window.EmelStore && typeof window.EmelStore.recordSiteStat === "function") {
+      const res = await window.EmelStore.recordSiteStat("visit", { isNewVisitor });
+      if (res && res.ok) {
+        siteStats = { likes: res.likes, clicks: res.clicks, visitors: res.visitors };
+        saveLocalSiteStats(siteStats);
+        renderSiteEngagement();
+      }
+    }
+  }
+
+  function trackSiteClick() {
+    siteStats.clicks += 1;
+    saveLocalSiteStats(siteStats);
+    renderSiteEngagement();
+
+    if (window.EmelStore && typeof window.EmelStore.recordSiteStat === "function") {
+      window.EmelStore.recordSiteStat("click").then((res) => {
+        if (res && res.ok) {
+          siteStats = { likes: res.likes, clicks: res.clicks, visitors: res.visitors };
+          saveLocalSiteStats(siteStats);
+          renderSiteEngagement();
+        }
+      });
+    }
+  }
+
+  async function handleSiteLikeToggle() {
+    if (siteLikeBusy) return;
+    siteLikeBusy = true;
+
+    const currentlyLiked = isSiteLiked();
+    const nextLiked = !currentlyLiked;
+    const action = nextLiked ? "like" : "unlike";
+
+    try {
+      localStorage.setItem(LIKED_KEY, nextLiked ? "1" : "0");
+    } catch (_) {
+      // ignore
+    }
+
+    siteStats.likes = Math.max(0, siteStats.likes + (nextLiked ? 1 : -1));
+    saveLocalSiteStats(siteStats);
+    renderSiteEngagement();
+    showToast(nextLiked ? "Beğeniniz için teşekkürler! ❤️" : "Beğeniniz geri alındı.");
+
+    if (window.EmelStore && typeof window.EmelStore.recordSiteStat === "function") {
+      const res = await window.EmelStore.recordSiteStat(action);
+      if (res && res.ok) {
+        siteStats = { likes: res.likes, clicks: res.clicks, visitors: res.visitors };
+        saveLocalSiteStats(siteStats);
+        renderSiteEngagement();
+      }
+    }
+
+    siteLikeBusy = false;
   }
 
   async function init() {
@@ -1164,9 +1388,12 @@
     const params = new URLSearchParams(window.location.search);
     const sharedId = params.get("etkinlik");
     const sinifParam = params.get("sinif");
-    if (sinifParam && ["1", "2", "3", "4", "belirli-gunler", "gorsel-sanatlar"].includes(sinifParam)) {
+    if (sinifParam && ALL_CATEGORIES.includes(sinifParam)) {
       openClassSubjectsView(sinifParam);
     }
+
+    // En alt beğeni, tıklanma ve ziyaretçi sayaçlarını başlat
+    initSiteEngagement();
 
     // Buluttaki (Netlify Blobs) tüm etkinlikleri ve silinenleri yükle
     const cloudRes = await window.EmelStore.loadCloudData();

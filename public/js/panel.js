@@ -259,6 +259,48 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function fetchSiteStats() {
+    try {
+      const res = await fetch(`${API_BASE}/stats`, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error("Geçersiz yanıt");
+      return {
+        ok: true,
+        likes: Math.max(0, Number(data.likes) || 0),
+        clicks: Math.max(0, Number(data.clicks) || 0),
+        visitors: Math.max(0, Number(data.visitors) || 0)
+      };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+
+  async function recordSiteStat(action, extra) {
+    try {
+      const res = await fetch(`${API_BASE}/stats`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...(extra || {}) })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error("Geçersiz yanıt");
+      return {
+        ok: true,
+        likes: Math.max(0, Number(data.likes) || 0),
+        clicks: Math.max(0, Number(data.clicks) || 0),
+        visitors: Math.max(0, Number(data.visitors) || 0)
+      };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+
   window.EmelStore = {
     MAX_UPLOAD_BYTES,
     isCloudReady: () => cloudReady,
@@ -267,6 +309,8 @@
     verifyPin,
     createActivity,
     deleteActivity,
+    fetchSiteStats,
+    recordSiteStat,
     getAllActivities,
     getLegacyLocalActivities,
     getLegacyBlob,
