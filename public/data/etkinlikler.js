@@ -86,6 +86,15 @@ window.EMEL_KATEGORILER = {
     renkSinifi: "grade-9",
     sekmeTipi: "bolum",
     sekmeler: ["Sınıf Materyalleri", "Sınıf Süsleri"]
+  },
+  "denemeler": {
+    ad: "Denemeler",
+    altBaslik: "1., 2., 3. ve 4. Sınıf Deneme Sınavları ve Genel Değerlendirmeler",
+    rozet: "Kendini Dene 📝",
+    gorsel: "img/denemeler-cocuk.jpg?v=19",
+    renkSinifi: "grade-10",
+    sekmeTipi: "sinif",
+    sekmeler: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"]
   }
 };
 
