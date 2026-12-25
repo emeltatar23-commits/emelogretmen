@@ -19,6 +19,7 @@ const ALLOWED_GRADES = new Set([
   "haftalik-fasikul",
   "surec-degerlendirme",
   "etkinlikler",
+  "denemeler",
 ]);
 const STRING_GRADES = new Set([
   "belirli-gunler",
@@ -26,6 +27,7 @@ const STRING_GRADES = new Set([
   "haftalik-fasikul",
   "surec-degerlendirme",
   "etkinlikler",
+  "denemeler",
 ]);
 
 const MIME_BY_EXT: Record<string, string> = {
