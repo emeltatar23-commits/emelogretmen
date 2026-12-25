@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emel Öğretmen | Her Sayfada Keşif, Her Adımda Güven</title>
   <meta name="description" content="Emel Öğretmen: Her Sayfada Keşif, Her Adımda Güven. İlkokul 1., 2., 3., 4. sınıf ve Belirli Gün ve Haftalar için ücretsiz etkinlik ve PDF çalışma kağıtları.">
-  <link rel="icon" type="image/jpeg" href="img/emel-ogretmen-logo.jpg?v=18">
+  <link rel="icon" type="image/jpeg" href="img/emel-ogretmen-logo.jpg?v=19">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
   <!-- Üst Menü -->
@@ -101,6 +101,11 @@
               <img src="img/etkinlikler-cocuk.jpg?v=17" alt="" class="dots-thumb">
               <span class="dots-label">Sınıf Materyalleri ve Süsleri</span>
               <span class="dots-count" data-menu-count="etkinlikler">0</span>
+            </button>
+            <button class="dots-item item-g10" role="menuitem" data-menu-target="denemeler">
+              <img src="img/denemeler-cocuk.jpg?v=19" alt="" class="dots-thumb">
+              <span class="dots-label">Denemeler</span>
+              <span class="dots-count" data-menu-count="denemeler">0</span>
             </button>
           </div>
         </div>
@@ -274,6 +279,20 @@
                 <span class="grade-go">Aç →</span>
               </div>
             </button>
+
+            <!-- Denemeler -->
+            <button class="grade-card grade-10" data-open-category="denemeler">
+              <span class="grade-tape">Kendini Dene 📝</span>
+              <div class="grade-child-photo">
+                <img src="img/denemeler-cocuk.jpg?v=19" alt="Denemeler Öğrencileri">
+                <span class="grade-corner-num">📝</span>
+              </div>
+              <h2 class="grade-title-embossed grade-title-sm">Denemeler</h2>
+              <div class="grade-card-foot">
+                <span class="grade-count" data-count-grade="denemeler">0 etkinlik</span>
+                <span class="grade-go">Aç →</span>
+              </div>
+            </button>
           </div>
         </div>
       </section>
@@ -317,8 +336,8 @@
                 <span>Hazır Etkinlik</span>
               </div>
               <div class="stat-box">
-                <strong>9 Bölüm</strong>
-                <span>1–4. Sınıf, Fasikül, Değerlendirme &amp; Materyaller</span>
+                <strong>10 Bölüm</strong>
+                <span>1–4. Sınıf, Fasikül, Değerlendirme &amp; Denemeler</span>
               </div>
               <div class="stat-box">
                 <strong id="statTotalDownloads">0</strong>
@@ -545,6 +564,7 @@
                   <option value="haftalik-fasikul">Haftalık Fasikül</option>
                   <option value="surec-degerlendirme">Süreç Değerlendirme</option>
                   <option value="etkinlikler">Sınıf Materyalleri ve Süsleri</option>
+                  <option value="denemeler">Denemeler</option>
                 </select>
               </div>
               <div class="form-field">
@@ -580,6 +600,7 @@
                   <option value="Çalışma Kağıdı">Çalışma Kağıdı</option>
                   <option value="Haftalık Fasikül">Haftalık Fasikül</option>
                   <option value="Süreç Değerlendirme">Süreç Değerlendirme</option>
+                  <option value="Deneme Sınavı">Deneme Sınavı</option>
                   <option value="Sınıf Materyali">Sınıf Materyali</option>
                   <option value="Sınıf Süsü">Sınıf Süsü</option>
                   <option value="Okuma Metni">Okuma Metni</option>
@@ -668,8 +689,8 @@
   <!-- Bildirim Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data/etkinlikler.js?v=18"></script>
-  <script src="js/panel.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="data/etkinlikler.js?v=19"></script>
+  <script src="js/panel.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>
