@@ -40,8 +40,8 @@
     "2. Sınıf": "2️⃣",
     "3. Sınıf": "3️⃣",
     "4. Sınıf": "4️⃣",
-    "Eğitsel Oyunlar & Bulmacalar": "🧩",
-    "Zeka & Dikkat Etkinlikleri": "💡"
+    "Sınıf Materyalleri": "📌",
+    "Sınıf Süsleri": "🎀"
   };
 
   const state = {
@@ -180,7 +180,7 @@
     if (s === "gorsel-sanatlar" || low.includes("gorsel") || low.includes("görsel")) return "gorsel-sanatlar";
     if (s === "haftalik-fasikul" || low.includes("fasikül") || low.includes("fasikul")) return "haftalik-fasikul";
     if (s === "surec-degerlendirme" || low.includes("süreç") || low.includes("surec") || low.includes("değerlendirme")) return "surec-degerlendirme";
-    if (s === "etkinlikler" || low === "etkinlikler") return "etkinlikler";
+    if (s === "etkinlikler" || low === "etkinlikler" || low.includes("materyal") || low.includes("süs")) return "etkinlikler";
     if (["1", "2", "3", "4"].includes(s)) return s;
     return "1";
   }
@@ -193,7 +193,7 @@
       "gorsel-sanatlar": { ad: "Görsel Sanatlar", renkSinifi: "grade-6" },
       "haftalik-fasikul": { ad: "Haftalık Fasikül", renkSinifi: "grade-7", sekmeTipi: "sinif" },
       "surec-degerlendirme": { ad: "Süreç Değerlendirme", renkSinifi: "grade-8", sekmeTipi: "sinif" },
-      "etkinlikler": { ad: "Etkinlikler", renkSinifi: "grade-9", sekmeTipi: "bolum" }
+      "etkinlikler": { ad: "Sınıf Materyalleri ve Süsleri", renkSinifi: "grade-9", sekmeTipi: "bolum" }
     };
     const fb = fallbackNames[key] || { ad: `${key}. Sınıf`, renkSinifi: `grade-${key}` };
     return {
@@ -212,7 +212,7 @@
     if (catKey === "gorsel-sanatlar") return { pill: "pill-grade-6", label: "Görsel Sanatlar" };
     if (catKey === "haftalik-fasikul") return { pill: "pill-grade-7", label: "Haftalık Fasikül" };
     if (catKey === "surec-degerlendirme") return { pill: "pill-grade-8", label: "Süreç Değerlendirme" };
-    if (catKey === "etkinlikler") return { pill: "pill-grade-9", label: "Etkinlikler" };
+    if (catKey === "etkinlikler") return { pill: "pill-grade-9", label: "Sınıf Materyalleri & Süsleri" };
     return { pill: `pill-grade-${catKey}`, label: `${catKey}. Sınıf` };
   }
 
@@ -403,7 +403,7 @@
     const promptText = isGradeTabs
       ? "İçerikleri görmek için aşağıdan bir sınıf seçin."
       : (isSectionTabs
-        ? "İçerikleri görmek için aşağıdan bir sınıf veya bölüm seçin."
+        ? "İçerikleri görmek için aşağıdan bir bölüm seçin."
         : "Etkinlikleri görmek için aşağıdan bir ders seçin.");
     el.classBannerSub.textContent = promptText;
     if (el.directoryHint) {
