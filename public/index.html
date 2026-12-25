@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emel Öğretmen | Her Sayfada Keşif, Her Adımda Güven</title>
   <meta name="description" content="Emel Öğretmen: Her Sayfada Keşif, Her Adımda Güven. İlkokul 1., 2., 3., 4. sınıf ve Belirli Gün ve Haftalar için ücretsiz etkinlik ve PDF çalışma kağıtları.">
-  <link rel="icon" type="image/jpeg" href="img/emel-ogretmen-logo.jpg?v=17">
+  <link rel="icon" type="image/jpeg" href="img/emel-ogretmen-logo.jpg?v=18">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
   <!-- Üst Menü -->
@@ -592,8 +592,8 @@
             </div>
             <div class="form-row">
               <div class="form-field full">
-                <label for="fDesc">Kısa Açıklama *</label>
-                <textarea id="fDesc" rows="2" required placeholder="Bu etkinlikte neler var? 1-2 cümle yazın."></textarea>
+                <label for="fDesc">Kısa Açıklama (İsteğe bağlı)</label>
+                <textarea id="fDesc" rows="2" placeholder="Bu etkinlikte neler var? Boş bırakırsanız başlık kullanılır."></textarea>
               </div>
             </div>
             <div class="form-row">
@@ -622,13 +622,16 @@
               <input type="file" id="fFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif,.zip">
               <div class="dropzone-text" id="dropzoneText">
                 <strong>Dosya seçmek için tıklayın</strong> veya buraya sürükleyin<br>
-                <small>PDF, Word (.docx), Sunum (.pptx), Görsel veya ZIP — En fazla 4 MB</small>
+                <small>PDF, Word (.docx), Sunum (.pptx), Görsel veya ZIP — En fazla 18 MB</small>
               </div>
             </div>
 
             <div id="linkFileWrap" class="form-field full" hidden>
-              <label for="fExternalUrl">İndirme Bağlantısı (Google Drive / Yandex Disk / URL)</label>
-              <input type="url" id="fExternalUrl" placeholder="https://drive.google.com/file/d/...">
+              <label for="fExternalUrl">İndirme Bağlantısı (Google Drive Dosya veya Klasör / Yandex Disk / URL)</label>
+              <input type="url" id="fExternalUrl" placeholder="https://drive.google.com/file/d/... veya https://drive.google.com/drive/folders/...">
+              <small style="color: var(--text-muted); margin-top: 4px; display: block;">
+                İpucu: 18 MB'tan büyük tüm dosyalar için Google Drive'da <strong>Paylaş → Bağlantıya sahip olan herkes (Görüntüleyen)</strong> yapıp bağlantıyı buraya yapıştırın. En üstteki <strong>Etkinlik Başlığı</strong> alanını doldurmayı unutmayın.
+              </small>
             </div>
 
             <div class="form-actions">
@@ -649,7 +652,7 @@
             <h4>Otomatik Bulut Yayınlama Aktif (Netlify Blobs)</h4>
             <p id="cloudStatusText">Bu panelden eklediğiniz tüm etkinlikler ve dosyalar doğrudan bulut depolamaya kaydedilir ve siteye giren herkes tarafından anında görülür. Manuel dosya taşıma veya tekrar deploy işlemi gerekmez.</p>
             <ol>
-              <li>Doğrudan yüklenen dosyalar en fazla <strong>4 MB</strong> olabilir. Daha büyük dosyalar için <strong>"Google Drive / Dış İndirme Bağlantısı"</strong> seçeneğini kullanabilirsiniz.</li>
+              <li>Doğrudan yüklenen dosyalar en fazla <strong>18 MB</strong> olabilir (3,5 MB üstü dosyalar otomatik olarak parçalı yüklenir). Daha büyük dosyalar veya klasörler için <strong>"Google Drive / Dış İndirme Bağlantısı"</strong> seçeneğini kullanabilirsiniz.</li>
               <li>Öğretmen şifresini (PIN) değiştirmek için Netlify panelinde <strong>Project configuration → Environment variables</strong> bölümüne <code>TEACHER_PIN</code> değişkenini ekleyip siteyi yeniden dağıtmanız yeterlidir.</li>
               <li>İsterseniz aşağıdaki butonla tüm etkinlik listesinin güncel bir yedeğini bilgisayarınıza indirebilirsiniz.</li>
             </ol>
@@ -665,8 +668,8 @@
   <!-- Bildirim Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data/etkinlikler.js?v=17"></script>
-  <script src="js/panel.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="data/etkinlikler.js?v=18"></script>
+  <script src="js/panel.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>
