@@ -16,7 +16,8 @@
     "gorsel-sanatlar",
     "haftalik-fasikul",
     "surec-degerlendirme",
-    "etkinlikler"
+    "etkinlikler",
+    "denemeler"
   ];
 
   const SUBJECT_ICONS = {
@@ -181,6 +182,7 @@
     if (s === "haftalik-fasikul" || low.includes("fasikül") || low.includes("fasikul")) return "haftalik-fasikul";
     if (s === "surec-degerlendirme" || low.includes("süreç") || low.includes("surec") || low.includes("değerlendirme")) return "surec-degerlendirme";
     if (s === "etkinlikler" || low === "etkinlikler" || low.includes("materyal") || low.includes("süs")) return "etkinlikler";
+    if (s === "denemeler" || low.includes("deneme")) return "denemeler";
     if (["1", "2", "3", "4"].includes(s)) return s;
     return "1";
   }
@@ -193,7 +195,8 @@
       "gorsel-sanatlar": { ad: "Görsel Sanatlar", renkSinifi: "grade-6" },
       "haftalik-fasikul": { ad: "Haftalık Fasikül", renkSinifi: "grade-7", sekmeTipi: "sinif" },
       "surec-degerlendirme": { ad: "Süreç Değerlendirme", renkSinifi: "grade-8", sekmeTipi: "sinif" },
-      "etkinlikler": { ad: "Sınıf Materyalleri ve Süsleri", renkSinifi: "grade-9", sekmeTipi: "bolum" }
+      "etkinlikler": { ad: "Sınıf Materyalleri ve Süsleri", renkSinifi: "grade-9", sekmeTipi: "bolum" },
+      "denemeler": { ad: "Denemeler", renkSinifi: "grade-10", sekmeTipi: "sinif" }
     };
     const fb = fallbackNames[key] || { ad: `${key}. Sınıf`, renkSinifi: `grade-${key}` };
     return {
@@ -213,6 +216,7 @@
     if (catKey === "haftalik-fasikul") return { pill: "pill-grade-7", label: "Haftalık Fasikül" };
     if (catKey === "surec-degerlendirme") return { pill: "pill-grade-8", label: "Süreç Değerlendirme" };
     if (catKey === "etkinlikler") return { pill: "pill-grade-9", label: "Sınıf Materyalleri & Süsleri" };
+    if (catKey === "denemeler") return { pill: "pill-grade-10", label: "Denemeler" };
     return { pill: `pill-grade-${catKey}`, label: `${catKey}. Sınıf` };
   }
 
