@@ -54,6 +54,10 @@
   --g9-dark: #92400e;
   --g9-bg: #fffbeb;
 
+  --g10: #65a30d;
+  --g10-dark: #3f6212;
+  --g10-bg: #f7fee7;
+
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 26px;
@@ -363,6 +367,7 @@ button, input, select, textarea {
 .item-g7:hover,   .item-g7.active   { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
 .item-g8:hover,   .item-g8.active   { background: #fdf2f8; border-color: #f9a8d4; color: #9d174d; }
 .item-g9:hover,   .item-g9.active   { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.item-g10:hover,  .item-g10.active  { background: #f7fee7; border-color: #bef264; color: #3f6212; }
 
 /* =========================================================
    ANA EKRAN - TEK RENK CANLI ARKA PLAN (#C8F2EC)
@@ -630,6 +635,13 @@ button, input, select, textarea {
   transform: rotate(-1.1deg);
 }
 
+.grade-card.grade-10 {
+  background: linear-gradient(155deg, #84cc16 0%, #4d7c0f 100%);
+  box-shadow: 0 9px 0 #365314, 0 18px 28px rgba(54, 83, 20, 0.22);
+  transform: rotate(0.8deg);
+  grid-column: 2;
+}
+
 .grade-card:hover {
   transform: rotate(0deg) translateY(-8px) scale(1.03);
 }
@@ -663,6 +675,7 @@ button, input, select, textarea {
 .grade-7 .grade-tape { color: #115e59; }
 .grade-8 .grade-tape { color: #9d174d; }
 .grade-9 .grade-tape { color: #92400e; }
+.grade-10 .grade-tape { color: #3f6212; }
 
 .grade-child-photo {
   position: relative;
@@ -713,6 +726,7 @@ button, input, select, textarea {
 .grade-7 .grade-corner-num { color: #0d9488; font-size: 1.15rem; }
 .grade-8 .grade-corner-num { color: #db2777; font-size: 1.15rem; }
 .grade-9 .grade-corner-num { color: #d97706; font-size: 1.15rem; }
+.grade-10 .grade-corner-num { color: #4d7c0f; font-size: 1.15rem; }
 
 .grade-title-embossed {
   font-family: 'Fredoka', 'Quicksand', sans-serif;
@@ -759,6 +773,7 @@ button, input, select, textarea {
 .grade-7 .grade-count { color: #115e59; }
 .grade-8 .grade-count { color: #9d174d; }
 .grade-9 .grade-count { color: #92400e; }
+.grade-10 .grade-count { color: #3f6212; }
 
 .grade-go {
   font-family: 'Fredoka', sans-serif;
@@ -1310,6 +1325,21 @@ button, input, select, textarea {
 .subject-menu-list.grade-9 .subject-menu-count { background: #ffffff; color: #b45309; }
 .subject-menu-list.grade-9 .subject-menu-arrow { color: #d97706; }
 
+.subject-menu-list.grade-10 .subject-menu-btn {
+  background: #f7fee7;
+  border-color: #bef264;
+  box-shadow: 0 4px 0 #d9f99d, 0 6px 14px rgba(101, 163, 13, 0.08);
+}
+.subject-menu-list.grade-10 .subject-menu-btn:hover {
+  background: #ecfccb;
+  border-color: #84cc16;
+  box-shadow: 0 6px 0 #bef264, 0 10px 20px rgba(101, 163, 13, 0.14);
+}
+.subject-menu-list.grade-10 .subject-menu-icon  { background: #ecfccb; }
+.subject-menu-list.grade-10 .subject-menu-name  { color: #365314; }
+.subject-menu-list.grade-10 .subject-menu-count { background: #ffffff; color: #3f6212; }
+.subject-menu-list.grade-10 .subject-menu-arrow { color: #4d7c0f; }
+
 .subject-list-card {
   background: #ffffff;
   border: 2px solid var(--border);
@@ -1344,6 +1374,7 @@ button, input, select, textarea {
 .class-banner.grade-7 { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); box-shadow: 0 7px 0 #115e59; }
 .class-banner.grade-8 { background: linear-gradient(135deg, #f472b6 0%, #db2777 100%); box-shadow: 0 7px 0 #9d174d; }
 .class-banner.grade-9 { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); box-shadow: 0 7px 0 #92400e; }
+.class-banner.grade-10 { background: linear-gradient(135deg, #84cc16 0%, #4d7c0f 100%); box-shadow: 0 7px 0 #365314; }
 .class-banner.grade-saved { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); box-shadow: 0 7px 0 #b45309; }
 .class-banner.grade-search { background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%); box-shadow: 0 7px 0 #0f766e; }
 
@@ -1663,6 +1694,7 @@ button, input, select, textarea {
 .pill-grade-7 { background: var(--g7-bg); color: var(--g7-dark); }
 .pill-grade-8 { background: var(--g8-bg); color: var(--g8-dark); }
 .pill-grade-9 { background: var(--g9-bg); color: var(--g9-dark); }
+.pill-grade-10 { background: var(--g10-bg); color: var(--g10-dark); }
 
 .pill-subject {
   background: var(--primary-soft);
@@ -2265,6 +2297,7 @@ button, input, select, textarea {
 
 @media (max-width: 900px) {
   .grade-cards { grid-template-columns: repeat(2, 1fr); gap: 24px 18px; }
+  .grade-card.grade-10 { grid-column: auto; }
   .info-banner-card { grid-template-columns: 1fr; }
 }
 
